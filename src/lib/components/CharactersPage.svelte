@@ -8,9 +8,17 @@
   let newCharClass = '';
   let newCharRace = '';
   let newCharLevel = 1;
+  let newCharBackground = '';
+  let newCharAlignment = 'True Neutral';
   
   let editingId = null;
   let editName = '';
+  let editRace = '';
+  let editClass = '';
+  let editLevel = 1;
+  let editBackground = '';
+  let editAlignment = '';
+  let showCustomBg = false;
   
   const allClasses = [
     'Barbarian', 'Bard', 'Cleric', 'Druid', 'Fighter', 'Monk',
@@ -30,6 +38,20 @@
     'Verdan', 'Warforged', 'Yuan-ti'
   ].sort();
   
+  const alignments = [
+    'Lawful Good', 'Neutral Good', 'Chaotic Good',
+    'Lawful Neutral', 'True Neutral', 'Chaotic Neutral',
+    'Lawful Evil', 'Neutral Evil', 'Chaotic Evil'
+  ];
+  
+  const defaultBackgrounds = [
+    'Acolyte', 'Charlatan', 'Criminal', 'Entertainer', 'Folk Hero',
+    'Guild Artisan', 'Hermit', 'Noble', 'Outlander', 'Sage',
+    'Sailor', 'Soldier', 'Urchin', 'Custom...'
+  ];
+  
+  let showCustomBackground = false;
+  
   const spellcastingClasses = getSpellcastingClasses();
   
   function openCreateModal() {
@@ -37,11 +59,24 @@
     newCharClass = 'Fighter';
     newCharRace = 'Human';
     newCharLevel = 1;
+    newCharBackground = 'Folk Hero';
+    newCharAlignment = 'True Neutral';
+    showCustomBackground = false;
     showCreateModal = true;
   }
   
+  function handleBackgroundChange(e) {
+    if (e.target.value === 'Custom...') {
+      showCustomBackground = true;
+      newCharBackground = '';
+    } else {
+      showCustomBackground = false;
+      newCharBackground = e.target.value;
+    }
+  }
+  
   function createCharacter() {
-    const id = characters.create(newCharName, newCharClass, newCharRace, newCharLevel);
+    const id = characters.create(newCharName, newCharClass, newCharRace, newCharLevel, newCharBackground, newCharAlignment);
     activeCharacterId.set(id);
     showCreateModal = false;
     // Stay on 'characters' tab - the page router will show CharacterSheet since we have an activeCharacterId
@@ -52,27 +87,45 @@
     // Stay on 'characters' tab - the page router will show CharacterSheet since we have an activeCharacterId
   }
   
-  function startRenaming(char) {
+  function startEditing(char) {
     editingId = char.id;
     editName = char.charname;
+    editRace = char.race || '';
+    editClass = char.charclass || '';
+    editLevel = char.level || 1;
+    editBackground = char.background || '';
+    editAlignment = char.alignment || '';
+    showCustomBg = editBackground && !defaultBackgrounds.filter(b => b !== 'Custom...').includes(editBackground);
   }
   
-  function saveRename() {
-    if (editingId && editName.trim()) {
-      characters.updateField(editingId, 'charname', editName.trim());
+  function saveEdit() {
+    if (editingId) {
+      characters.updateField(editingId, 'charname', editName.trim() || 'Unnamed Character');
+      characters.updateField(editingId, 'race', editRace);
+      characters.updateField(editingId, 'charclass', editClass);
+      characters.updateField(editingId, 'level', editLevel);
+      characters.updateField(editingId, 'background', editBackground);
+      characters.updateField(editingId, 'alignment', editAlignment);
     }
     editingId = null;
-    editName = '';
   }
   
-  function cancelRename() {
+  function cancelEdit() {
     editingId = null;
-    editName = '';
   }
   
-  function handleKeydown(e) {
-    if (e.key === 'Enter') saveRename();
-    if (e.key === 'Escape') cancelRename();
+  function handleEditKeydown(e) {
+    if (e.key === 'Escape') cancelEdit();
+  }
+  
+  function handleBgChange(e) {
+    if (e.target.value === 'Custom...') {
+      showCustomBg = true;
+      editBackground = '';
+    } else {
+      showCustomBg = false;
+      editBackground = e.target.value;
+    }
   }
   
   function deleteCharacter(id) {
@@ -93,7 +146,7 @@
 <div class="characters-page">
   <div class="container">
     <header class="hero">
-      <h1>My Characters</h1>
+      <h1>Characters</h1>
       <p>Create and manage your D&D 5e characters</p>
     </header>
     
@@ -102,39 +155,84 @@
         <h2>Your Characters</h2>
         
         {#each $characters as char}
-          <div class="char-card" class:active={$activeCharacterId === char.id}>
-            <div class="char-info" on:click={() => selectCharacter(char.id)}>
-              {#if editingId === char.id}
-                <input 
-                  type="text" 
-                  bind:value={editName}
-                  on:keydown={handleKeydown}
-                  on:blur={saveRename}
-                  class="rename-input"
-                  autofocus
-                />
-              {:else}
+          <div class="char-card" class:active={$activeCharacterId === char.id} class:editing={editingId === char.id}>
+            {#if editingId === char.id}
+              <div class="char-edit-form" on:click|stopPropagation on:keydown={handleEditKeydown}>
+                <div class="edit-row">
+                  <input 
+                    type="text" 
+                    bind:value={editName}
+                    class="edit-name-input"
+                    placeholder="Character Name"
+                    autofocus
+                  />
+                </div>
+                <div class="edit-row">
+                  <select bind:value={editRace}>
+                    <option value="">Race</option>
+                    {#each races as race}
+                      <option value={race}>{race}</option>
+                    {/each}
+                  </select>
+                  <select bind:value={editClass}>
+                    <option value="">Class</option>
+                    {#each allClasses as cls}
+                      <option value={cls}>{cls}</option>
+                    {/each}
+                  </select>
+                  <select bind:value={editLevel}>
+                    {#each Array(20).fill().map((_, i) => i + 1) as lvl}
+                      <option value={lvl}>Lvl {lvl}</option>
+                    {/each}
+                  </select>
+                </div>
+                <div class="edit-row">
+                  {#if showCustomBg}
+                    <input type="text" bind:value={editBackground} placeholder="Custom background" class="edit-bg-input" />
+                    <button type="button" class="back-btn-small" on:click={() => { showCustomBg = false; editBackground = ''; }}>↩</button>
+                  {:else}
+                    <select on:change={handleBgChange} value={editBackground}>
+                      <option value="">Background</option>
+                      {#each defaultBackgrounds as bg}
+                        <option value={bg}>{bg}</option>
+                      {/each}
+                    </select>
+                  {/if}
+                  <select bind:value={editAlignment}>
+                    <option value="">Alignment</option>
+                    {#each alignments as align}
+                      <option value={align}>{align}</option>
+                    {/each}
+                  </select>
+                </div>
+                <div class="edit-actions">
+                  <button class="btn btn-sm btn-secondary" on:click={cancelEdit}>Cancel</button>
+                  <button class="btn btn-sm btn-primary" on:click={saveEdit}>Save</button>
+                </div>
+              </div>
+            {:else}
+              <div class="char-info" on:click={() => selectCharacter(char.id)}>
                 <span class="char-name">{char.charname || 'Unnamed Character'}</span>
-              {/if}
-              <span class="char-meta">{formatCharMeta(char)}</span>
-              {#if char.linkedSpellbookId}
-                <span class="spellbook-badge">📖 Linked Spellbook</span>
-              {/if}
-            </div>
-            <div class="char-actions">
-              <button class="action-btn" title="Rename" on:click|stopPropagation={() => startRenaming(char)}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
-                  <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
-                </svg>
-              </button>
-              <button class="action-btn delete" title="Delete" on:click|stopPropagation={() => deleteCharacter(char.id)}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <polyline points="3 6 5 6 21 6"/>
-                  <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
-                </svg>
-              </button>
-            </div>
+                <span class="char-meta">{formatCharMeta(char)}</span>
+                {#if char.linkedSpellbookId}
+                  <span class="spellbook-badge">📖 Linked Spellbook</span>
+                {/if}
+              </div>
+              <div class="char-actions">
+                <button class="action-btn" title="Edit" on:click|stopPropagation={() => startEditing(char)}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
+                    <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                  </svg>
+                </button>
+                <button class="action-btn delete" title="Delete" on:click|stopPropagation={() => deleteCharacter(char.id)}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6"/>
+                    <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
+                  </svg>
+                </button>
+              </div>
+            {/if}
           </div>
         {/each}
       </section>
@@ -168,32 +266,59 @@
           <label for="char-name">Character Name</label>
           <input type="text" id="char-name" bind:value={newCharName} placeholder="Enter name" />
         </div>
-        <div class="field">
-          <label for="char-race">Race</label>
-          <select id="char-race" bind:value={newCharRace}>
-            {#each races as race}
-              <option value={race}>{race}</option>
-            {/each}
-          </select>
+        <div class="field-row">
+          <div class="field">
+            <label for="char-race">Race</label>
+            <select id="char-race" bind:value={newCharRace}>
+              {#each races as race}
+                <option value={race}>{race}</option>
+              {/each}
+            </select>
+          </div>
+          <div class="field">
+            <label for="char-class">Class</label>
+            <select id="char-class" bind:value={newCharClass}>
+              {#each allClasses as cls}
+                <option value={cls}>{cls}</option>
+              {/each}
+            </select>
+          </div>
+          <div class="field small">
+            <label for="char-level">Level</label>
+            <select id="char-level" bind:value={newCharLevel}>
+              {#each Array(20).fill().map((_, i) => i + 1) as lvl}
+                <option value={lvl}>{lvl}</option>
+              {/each}
+            </select>
+          </div>
         </div>
-        <div class="field">
-          <label for="char-class">Class</label>
-          <select id="char-class" bind:value={newCharClass}>
-            {#each allClasses as cls}
-              <option value={cls}>{cls}</option>
-            {/each}
-          </select>
-          {#if spellcastingClasses.includes(newCharClass)}
-            <p class="hint">✨ A linked spellbook will be created for this character</p>
-          {/if}
-        </div>
-        <div class="field">
-          <label for="char-level">Starting Level</label>
-          <select id="char-level" bind:value={newCharLevel}>
-            {#each Array(20).fill().map((_, i) => i + 1) as lvl}
-              <option value={lvl}>{lvl}</option>
-            {/each}
-          </select>
+        {#if spellcastingClasses.includes(newCharClass)}
+          <p class="hint">✨ A linked spellbook will be created for this character</p>
+        {/if}
+        <div class="field-row">
+          <div class="field">
+            <label for="char-background">Background</label>
+            {#if showCustomBackground}
+              <div class="custom-input-row">
+                <input type="text" id="char-background" bind:value={newCharBackground} placeholder="Enter custom background" />
+                <button type="button" class="back-to-list" on:click={() => { showCustomBackground = false; newCharBackground = 'Folk Hero'; }}>↩</button>
+              </div>
+            {:else}
+              <select id="char-background" on:change={handleBackgroundChange}>
+                {#each defaultBackgrounds as bg}
+                  <option value={bg} selected={bg === newCharBackground}>{bg}</option>
+                {/each}
+              </select>
+            {/if}
+          </div>
+          <div class="field">
+            <label for="char-alignment">Alignment</label>
+            <select id="char-alignment" bind:value={newCharAlignment}>
+              {#each alignments as align}
+                <option value={align}>{align}</option>
+              {/each}
+            </select>
+          </div>
         </div>
       </div>
       <div class="modal-foot">
@@ -235,6 +360,87 @@
   .char-card.active {
     border-left-color: var(--color-accent);
     background: rgba(182, 61, 61, 0.1);
+  }
+  
+  .char-card.editing {
+    flex-direction: column;
+    padding: 16px;
+  }
+  
+  .char-edit-form {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .edit-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  
+  .edit-name-input {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 600;
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    padding: 8px 12px;
+    width: 100%;
+    max-width: 300px;
+  }
+  
+  .edit-name-input:focus {
+    outline: none;
+    border-color: var(--color-accent);
+  }
+  
+  .edit-row select {
+    padding: 6px 10px;
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    font-size: 0.9rem;
+    background: white;
+    cursor: pointer;
+  }
+  
+  .edit-row select:focus {
+    outline: none;
+    border-color: var(--color-accent);
+  }
+  
+  .edit-bg-input {
+    padding: 6px 10px;
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    font-size: 0.9rem;
+    width: 140px;
+  }
+  
+  .back-btn-small {
+    padding: 6px 10px;
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    background: var(--color-bg);
+    cursor: pointer;
+  }
+  
+  .back-btn-small:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+  
+  .edit-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 4px;
+  }
+  
+  .btn-sm {
+    padding: 6px 14px;
+    font-size: 0.85rem;
   }
   
   .char-info {
@@ -342,7 +548,7 @@
     background: var(--color-bg);
     border-radius: 8px;
     width: 100%;
-    max-width: 400px;
+    max-width: 500px;
     max-height: 90vh;
     overflow-y: auto;
   }
@@ -375,6 +581,21 @@
   
   .field {
     margin-bottom: 16px;
+  }
+  
+  .field.small {
+    flex: 0 0 80px;
+  }
+  
+  .field-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  
+  .field-row .field {
+    flex: 1;
+    margin-bottom: 0;
   }
   
   .field label {
@@ -413,6 +634,29 @@
     font-size: 0.85rem;
     color: var(--color-accent);
     margin-top: 6px;
+  }
+  
+  .custom-input-row {
+    display: flex;
+    gap: 6px;
+  }
+  
+  .custom-input-row input {
+    flex: 1;
+  }
+  
+  .back-to-list {
+    padding: 8px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    background: var(--color-bg);
+    cursor: pointer;
+    font-size: 1rem;
+  }
+  
+  .back-to-list:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
   }
   
   .modal-foot {

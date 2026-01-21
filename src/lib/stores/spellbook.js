@@ -300,7 +300,7 @@ export const activeSpellbook = derived(
 // ============================================
 
 // Current tab: 'spellbooks' or 'spells'
-export const activeTab = writable('spellbooks');
+export const activeTab = writable('characters');
 
 // View mode when using a spellbook: 'card' or 'list'
 function createViewModeStore() {
@@ -365,3 +365,6 @@ export function closeAllModals() {
 
 // Settings page visibility
 export const showSettings = writable(false);
+
+// Track which character opened the spellbook (for back navigation)
+export const referringCharacterId = writable(null);

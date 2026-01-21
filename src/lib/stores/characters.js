@@ -191,7 +191,7 @@ function createCharactersStore() {
     subscribe,
     
     // Create a new character
-    create: (name, charclass, race, level = 1) => {
+    create: (name, charclass, race, level = 1, background = '', alignment = '') => {
       let newId;
       update(chars => {
         const char = createDefaultCharacter();
@@ -199,6 +199,8 @@ function createCharactersStore() {
         char.charclass = charclass || '';
         char.race = race || '';
         char.level = level;
+        char.background = background || '';
+        char.alignment = alignment || '';
         char.hd_max = level;
         char.hd_cur = level;
         

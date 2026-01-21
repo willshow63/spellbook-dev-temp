@@ -45,7 +45,7 @@
     if (createLinkedCharacter) {
       // Extract character name from spellbook name (remove "'s Spellbook" if present)
       const charName = newBookName.replace(/'s Spellbook$/i, '').trim() || 'New Character';
-      const charId = characters.create(charName, newBookClass, newBookLevel);
+      const charId = characters.create(charName, newBookClass, '', newBookLevel, '', '');
       
       // Link them together
       characters.linkSpellbook(charId, id);
@@ -300,20 +300,36 @@
     .hero p br { display: none; }
     
     .book-card {
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       padding: 12px;
       gap: 8px;
+      align-items: stretch;
     }
     .book-drag { display: none; }
-    .book-content { width: 100%; }
-    .book-actions { gap: 8px; }
-    .book-actions button { font-size: 0.8rem; }
-    .use-btn { 
-      width: 100%; 
-      justify-content: center; 
-      padding: 12px;
-      margin-top: 8px;
+    .book-content { 
+      flex: 1;
+      min-width: 0;
     }
+    .book-name {
+      font-size: 0.9rem;
+    }
+    .book-meta {
+      font-size: 0.75rem;
+    }
+    .book-actions { 
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .book-actions button { font-size: 0.75rem; }
+    .use-btn { 
+      flex-shrink: 0;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      writing-mode: vertical-lr;
+      text-orientation: mixed;
+      transform: rotate(180deg);
+    }
+    .use-btn span { display: none; }
     
     .actions { flex-direction: column; align-items: center; gap: 8px; }
     .actions .btn { width: 100%; }

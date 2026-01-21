@@ -36,6 +36,6 @@ declare module "$app/types" {
 		};
 		Pathname(): "/";
 		ResolvedPathname(): `${"" | `/${string}`}${ReturnType<AppTypes['Pathname']>}`;
-		Asset(): "/favicon.ico" | "/gobbo.png" | "/og-image.png" | string & {};
+		Asset(): "/favicon.ico" | "/gobbo.png" | "/gobbo_castle.png" | "/og-image.png" | string & {};
 	}
 }

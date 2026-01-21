@@ -1,6 +1,7 @@
 <script>
   import { onMount, onDestroy } from 'svelte';
-  import { activeSpellbook, activeSpellbookId, spellbooks, viewMode, currentCardIndex, activeTab } from '$lib/stores/spellbook.js';
+  import { activeSpellbook, activeSpellbookId, spellbooks, viewMode, currentCardIndex, activeTab, referringCharacterId } from '$lib/stores/spellbook.js';
+  import { activeCharacterId } from '$lib/stores/characters.js';
   import { classPreparesSpells, getMaxPreparedSpells, getMaxSpellLevel, needsAutoSpellPopulation, getSpellcastingClasses } from '$lib/data/classes.js';
   import spellsData from '$lib/data/spells.json';
   import SpellCard from './SpellCard.svelte';
@@ -155,6 +156,16 @@
   
   function goToAddSpells() {
     activeTab.set('spells');
+  }
+  
+  function goBackToCharacter() {
+    const charId = $referringCharacterId;
+    if (charId) {
+      activeCharacterId.set(charId);
+      activeSpellbookId.clear();
+      activeTab.set('characters');
+      referringCharacterId.set(null);
+    }
   }
   
   function openEditModal() {
@@ -360,6 +371,11 @@
 <div class="spellbook-view" class:card-mode={$viewMode === 'card'}>
   <!-- Spellbook header with class/level info -->
   <div class="book-header container">
+    {#if $referringCharacterId}
+      <button class="back-to-char-btn" on:click={goBackToCharacter}>
+        ← Back to Character
+      </button>
+    {/if}
     <div class="book-info">
       <span class="book-name-display">{bookName}</span>
       <span class="book-class-level">{bookClassName} {bookLevel}</span>
@@ -814,6 +830,21 @@
     padding: 0 4px;
     flex-wrap: wrap;
     gap: 12px;
+  }
+  
+  .back-to-char-btn {
+    background: none;
+    border: none;
+    color: var(--color-accent);
+    font-size: 0.9rem;
+    cursor: pointer;
+    padding: 6px 0;
+    margin-right: auto;
+    width: 100%;
+  }
+  
+  .back-to-char-btn:hover {
+    text-decoration: underline;
   }
   
   .book-info {

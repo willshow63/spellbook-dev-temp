@@ -211,6 +211,15 @@
                 </div>
               </div>
             {:else}
+              <!-- Profile Picture -->
+              <div class="char-profile" on:click={() => selectCharacter(char.id)}>
+                <img 
+                  src={char.profileImage || '/shapes/blankprofile.png'} 
+                  alt="{char.charname}'s portrait" 
+                  class="char-profile-img"
+                />
+              </div>
+              
               <div class="char-info" on:click={() => selectCharacter(char.id)}>
                 <span class="char-name">{char.charname || 'Unnamed Character'}</span>
                 <span class="char-meta">{formatCharMeta(char)}</span>
@@ -367,6 +376,26 @@
     padding: 16px;
   }
   
+  /* Profile Picture in Card */
+  .char-profile {
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+  }
+  
+  .char-profile-img {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--color-border);
+    transition: border-color 0.15s;
+  }
+  
+  .char-card:hover .char-profile-img {
+    border-color: var(--color-accent);
+  }
+  
   .char-edit-form {
     width: 100%;
     display: flex;
@@ -448,12 +477,16 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
+    min-width: 0;
   }
   
   .char-name {
     font-family: var(--font-display);
     font-weight: 600;
     font-size: 1.1rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   
   .char-meta {
@@ -481,6 +514,7 @@
   .char-actions {
     display: flex;
     gap: 8px;
+    flex-shrink: 0;
   }
   
   .action-btn {
@@ -701,15 +735,25 @@
     .hero h1 { font-size: 1.5rem; }
     
     .char-card {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 12px;
+      flex-wrap: wrap;
+    }
+    
+    .char-profile {
+      width: 40px;
+      height: 40px;
+    }
+    
+    .char-profile-img {
+      width: 40px;
+      height: 40px;
+    }
+    
+    .char-info {
+      flex: 1 1 calc(100% - 120px);
     }
     
     .char-actions {
-      justify-content: flex-end;
-      border-top: 1px solid var(--color-border);
-      padding-top: 12px;
+      flex: 0 0 auto;
     }
   }
 </style>

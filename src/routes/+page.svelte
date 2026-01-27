@@ -14,9 +14,7 @@
   <meta name="description" content="Build and manage your D&D 5e spellbooks and characters" />
 </svelte:head>
 
-{#if $showSettings}
-  <SettingsPage />
-{:else if $activeTab === 'characters'}
+{#if $activeTab === 'characters'}
   {#if $activeCharacterId && $activeCharacter}
     <CharacterSheet />
   {:else}
@@ -32,4 +30,8 @@
   <SpellsPage />
 {:else}
   <CharactersPage />
+{/if}
+
+{#if $showSettings}
+  <SettingsPage />
 {/if}

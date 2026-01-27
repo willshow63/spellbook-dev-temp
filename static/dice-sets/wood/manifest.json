@@ -1,0 +1,18 @@
+﻿{
+  "setName": "wood",
+  "models": {
+    "d4": "models/d4.glb",
+    "d6": "models/d6.glb",
+    "d8": "models/d8.glb",
+    "d10": "models/d10.glb",
+    "d12": "models/d12.glb",
+    "d20": "models/d20.glb"
+  },
+  "textures": {
+    "baseColor": "textures/BaseColor.png",
+    "normal": "textures/Normal.png",
+    "roughness": "textures/Roughness.png",
+    "metallic": "textures/Metallic.png",
+    "ao": "textures/AO.png"
+  }
+}
